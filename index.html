@@ -386,6 +386,8 @@ html:not(.js) #nav{display:none}
 .night #goto{border-image:url(night/b-pap.webp) 44 64 fill/13px 19px/3px 4px}
 @media(max-width:619px){.night #outside{background:url(night/paper.webp) center/cover}}
 .night .ini span{border-image:url(night/b-btn.webp) 44 64 fill/12px 17px/3px 3px}
+/* ---------- Dragging a page ---------- */
+.pulling,.pulling *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 </style>
 </head>
 <body>
@@ -397,7 +399,7 @@ html:not(.js) #nav{display:none}
 <section class="page" id="cover" data-hash="cover" data-name="Cover" aria-label="Cover">
 <h1 class="sr">Andrew Wang</h1>
 <picture><source media="(max-width:619px)" srcset="art/cover-p.webp"><img src="art/cover.webp" alt="Painting of the Toronto skyline at sunrise, seen from across the harbour, with the CN Tower standing in front of the name Andrew Wang. A person in a black hoodie holding an oboe case and a raccoon look out from a wet dock."></picture>
-<button class="btn b" id="again">Drop it again</button><p class="at cap w" id="hint">Scroll to open</p>
+<button class="btn b" id="again">Drop it again</button><p class="at cap w" id="hint">Drag or scroll to open</p>
 <p class="at cap" id="who"><b>Engineering Science student, University of Toronto.</b> Looking for a summer 2027 internship. Inside: a car display, a $40,000 vault and a lot of Chopin.</p>
 </section>
 
@@ -440,7 +442,7 @@ html:not(.js) #nav{display:none}
 <p class="at cap" id="sumcap">Raised for music education, 2024 to 2026. I was Senior Fundraising Co-Lead, with a team of 7, for Western Canada High School’s 250-student band, and the contact for families and suppliers.</p></div>
 <div class="panel" id="inits" data-p="0,1 100,0 99.4,99 .4,100" style="--i:url(art/inits.webp)"><div class="in"><div class="txt"><div class="top"><div class="hdg"><h3><b>10+</b> initiatives a year</h3><p>Here are some examples:</p></div><p id="vsay" aria-live="polite">Run a few. How fast can you fill the vault?</p><button class="btn b" id="reset" hidden aria-label="Reset to the real total, $40,000+">Reset</button></div><ul><li><button class="ini" id=drive><img src="art/ini-1.webp" width="104" height="112" alt="" decoding="async"><b>+$2,000</b><span>Run a bottle drive</span></button></li><li><button class="ini"><img src="art/ini-2.webp" width="104" height="112" alt="" decoding="async"><b>+$1,500</b><span>Run a bake sale</span></button></li><li><button class="ini"><img src="art/ini-3.webp" width="104" height="112" alt="" decoding="async"><b>+$2,500</b><span>Run a poinsettia sale</span></button></li><li><button class="ini"><img src="art/ini-4.webp" width="104" height="112" alt="" decoding="async"><b>+$3,000</b><span>Run a Spolumbo’s sale</span></button></li><li><button class="ini"><img src="art/ini-5.webp" width="104" height="112" alt="" decoding="async"><b>+$3,000</b><span>Go doorknocking</span></button></li></ul></div></div></div>
 <div class="panel" id="v3" data-p="0,0 100,1 99.2,100 .5,99" style="--i:url(art/v3.webp)"><div class="in"><div class="txt"><h3>Sheets that ran it</h3><p>I ran our fundraisers on many Google Sheets. This is a sample of my work: a task tracker where every deadline follows the anchor date.</p><div id="gs"></div></div></div></div>
-<div class="panel" id="v1" data-p="0,1 98.5,0 100,99 1.5,100" style="--i:url(art/v1.webp)"><div class="in"><div class="txt"><h3>Better bottle drives</h3><p>I ranked routes by past bottle counts. Try a drive without it.</p><button class="btn b" id="route" aria-pressed="true">My routes: on</button><span class="bar no" style="width:65%;margin-top:9px">$1,300 before</span><span class="bar y">$2,000+ after</span></div></div></div>
+<div class="panel" id="v1" data-p="0,1 98.5,0 100,99 1.5,100" style="--i:url(art/v1.webp)"><div class="in"><div class="txt"><h3>Better bottle drives</h3><p>I ranked routes by past bottle counts. Try a drive without it.</p><button class="btn b" id="route" aria-pressed="true">My systems: on</button><span class="bar no" style="width:65%;margin-top:9px">$1,300 before</span><span class="bar y">$2,000+ after</span></div></div></div>
 </section>
 
 <!-- SIDE STORIES -->
@@ -620,7 +622,7 @@ const stage=$('#stage'),book=$('#book'),track=$('#track'),pages=$$('.page'),N=pa
 document.documentElement.classList.add('js');
 pages.forEach((p,i)=>{p.classList.add(i%2?'odd':'even');p.insertAdjacentHTML('beforeend','<div class="gut"></div><div class="shade"></div>')});
 let G={},view=0,here=0;
-function layout(){const vw=stage.clientWidth||innerWidth||1200,vh=(stage.clientHeight||innerHeight||800)-52,phone=vw<620,spread=!phone&&vw>=1040&&vw/vh>1.25,pad=phone?0:12;
+function layout(){window.letGo?.();const vw=stage.clientWidth||innerWidth||1200,vh=(stage.clientHeight||innerHeight||800)-52,phone=vw<620,spread=!phone&&vw>=1040&&vw/vh>1.25,pad=phone?0:12;
  let pw=680,ph=780,k;if(phone){pw=vw;ph=vh;k=1}else if(spread)k=Math.max(.72,Math.min(1.4,(vw-36)/1360,(vh-pad*2)/780));else k=Math.min((vw-24)/680,Math.max(.9,Math.min(1.35,(vh-pad*2)/780)));
  book.className=phone?'phone':spread?'spread':'single';book.style.setProperty('--pw',pw+'px');book.style.setProperty('--ph',ph+'px');
  const V=spread?Math.ceil((N+1)/2):N,room=vh-pad*2,flip=Math.max(380,vh*.62);
@@ -631,7 +633,7 @@ function layout(){const vw=stage.clientWidth||innerWidth||1200,vh=(stage.clientH
  G={vw,vh,phone,spread,pad:Math.max(pad,phone?0:(vh-780*k)/2),k,pw,V,read,start,flip,room,end:y};panels();render()}
 const viewOf=i=>G.spread?Math.ceil(i/2):i;
 function render(){const y=Math.max(0,Math.min(G.end,scrollY));let v=0;while(v<G.V-1&&y>=G.start[v+1]-1.5)v++;
- const off=Math.max(0,Math.min(G.read[v],y-G.start[v]));let p=v<G.V-1?Math.max(0,Math.min(1,(y-G.start[v]-G.read[v])/G.flip)):0;if(p<.004)p=0;if(calm)p=p<.5?0:1;
+ let off=Math.max(0,Math.min(G.read[v],y-G.start[v])),p=v<G.V-1?Math.max(0,Math.min(1,(y-G.start[v]-G.read[v])/G.flip)):0;if(pull){v=pull.v;p=.5-Math.sin(Math.asin(1-2*Math.max(0,Math.min(1,pull.e)))/3)}if(p<.004)p=0;if(calm)p=p<.5?0:1;if(pull)off=pull.a;
  const e=p*p*(3-2*p);G.p=p;turning(v+p);
  const open=G.spread?(v?1:e):0,cx=G.vw/2+(G.spread?(open-1)*G.pw*G.k/2:-G.pw*G.k/2);
  book.style.transform=`translate(${cx}px,${G.pad}px) scale(${G.k})`;
@@ -643,7 +645,7 @@ function render(){const y=Math.max(0,Math.min(G.end,scrollY));let v=0;while(v<G.
   else{const q=i<v?1:i===v?e:0;show=q<.98&&(i===v||i===v+1&&p>0);rot=-112*q;z=60-i;if(i===v+1&&p>0)shade=.45*(1-p);else if(i===v)shade=q*.3}
   el.style.visibility=show?'visible':'hidden';el.classList.toggle('off',!show||p>0);
   const cur=G.p>.5?v+1:v;el.inert=mine!==cur;
-  if(!show)return;const up=(mine<v?G.read[mine]:mine===v?off:0)/G.k,bend=rot&&Math.abs(rot)<180?Math.sin(p*Math.PI)*(left?3.5:-3.5):0;
+  if(!show)return;const up=(mine<v?G.read[mine]:mine===v?off:pull&&mine===v+1?pull.b:0)/G.k,bend=rot&&Math.abs(rot)<180?Math.sin(p*Math.PI)*(left?3.5:-3.5):0;
   el.style.zIndex=z;el.style.transformOrigin=`${left?'100%':'0'} ${up+G.room/G.k/2}px`;
   el.style.transform=`translate(${left?-G.pw:0}px,${-up}px)`+(rot?` perspective(2600px) rotateY(${rot}deg) skewY(${bend}deg)`:'');
   el.querySelector('.shade').style.opacity=shade});
@@ -655,16 +657,60 @@ function mark(){let act;$$('#nav a').forEach((a,i)=>{const on=viewOf(i)===view;i
  if(act){const u=$('#nav ul');u.scrollLeft=act.offsetLeft-u.offsetLeft-u.clientWidth/2+act.offsetWidth/2}
  if(mark.ok)try{history.replaceState(null,'','#'+pages[here].dataset.hash)}catch(e){}}
 addEventListener('load',()=>setTimeout(()=>{mark.ok=1;mark()},400));
-let tw=0;function glide(to,ms){cancelAnimationFrame(tw);if(calm||!ms){scrollTo(0,to);return}const a=scrollY,t0=performance.now();(function f(t){const q=Math.min(1,(t-t0)/ms),e=q<.5?2*q*q:1-(2-2*q)**2/2;scrollTo(0,a+(to-a)*e);tw=q<1?requestAnimationFrame(f):0})(t0)}
+let tw=0;function glide(to,ms){letGo();cancelAnimationFrame(tw);if(calm||!ms){scrollTo(0,to);return}const a=scrollY,t0=performance.now();(function f(t){const q=Math.min(1,(t-t0)/ms),e=q<.5?2*q*q:1-(2-2*q)**2/2;scrollTo(0,a+(to-a)*e);tw=q<1?requestAnimationFrame(f):0})(t0)}
 function go(i,ms){i=Math.max(0,Math.min(N-1,i));const v=viewOf(i),d=Math.abs(v-view);here=i;glide(G.start[v],ms??Math.min(1700,620+d*190));if(d===0)mark()}
 const step=d=>go(G.spread?Math.max(0,Math.min(N-1,(view+d)*2-(view+d>0?1:0))):view+d);
 let idle=0,held=false,lastY=0,dir=1;
 addEventListener('scroll',()=>{if(scrollY!==lastY)dir=scrollY>lastY?1:-1;lastY=scrollY;requestAnimationFrame(render);clearTimeout(idle);idle=setTimeout(settle,170)},{passive:true});
 /* A half-turned page falls to whichever side you were heading. */
-function settle(){if(tw||held||!(G.p>0&&G.p<1)&&!calm)return;let v=0;while(v<G.V-1&&scrollY>=G.start[v+1])v++;if(v>=G.V-1)return;const a=G.start[v]+G.read[v],q=(scrollY-a)/G.flip;if(q<=0)return;glide(q>(dir>0?.22:.78)?G.start[v+1]:a,420)}
+function settle(){if(pull||tw||held||!(G.p>0&&G.p<1)&&!calm)return;let v=0;while(v<G.V-1&&scrollY>=G.start[v+1])v++;if(v>=G.V-1)return;const a=G.start[v]+G.read[v],q=(scrollY-a)/G.flip;if(q<=0)return;glide(q>(dir>0?.22:.78)?G.start[v+1]:a,420)}
 ['wheel','touchstart','pointerdown'].forEach(t=>addEventListener(t,()=>{if(tw){cancelAnimationFrame(tw);tw=0}},{passive:true}));
-let tx=null;addEventListener('touchstart',e=>{held=true;const t=e.touches[0];tx=e.target.closest('#keys,input,select,#nav,#shuttle,.tbar,.game,#map.z .world')||e.touches.length>1?null:[t.clientX,t.clientY]},{passive:true});
-addEventListener('touchend',e=>{held=false;if(tx){const t=e.changedTouches[0],dx=t.clientX-tx[0],dy=t.clientY-tx[1];if(Math.abs(dx)>60&&Math.abs(dx)>2.2*Math.abs(dy)){step(dx<0?1:-1);return}}clearTimeout(idle);idle=setTimeout(settle,170)},{passive:true});
+addEventListener('touchstart',()=>held=true,{passive:true});
+['touchend','touchcancel'].forEach(t=>addEventListener(t,e=>{held=e.touches.length>0;clearTimeout(idle);idle=setTimeout(settle,170)},{passive:true}));
+/* ---------- Drag a page to turn it ---------- */
+/* While a page is held, `pull` stands in for the scroll position: view v is turned by e (0 to 1), with its page scrolled to a and the next one to b. */
+let pull=null,ate=false;
+{const NO='#keys,input,select,textarea,#nav,#glass,#shuttle,.tbar,.game,#map.z .world,#pedal,#brake',SLOP=8,clamp=(a,b,x)=>Math.max(a,Math.min(b,x));
+ let s=null,raf=0;const arc=()=>G.spread?Math.PI:112*Math.PI/180,html=document.documentElement;
+ const start=(x,y,t,id)=>{drop();s=t.closest?.(NO)||stage.matches('.wait,.fly')||visualViewport?.scale>1.02?null:{x,y,id,on:false,trail:[]}};
+ /* which leaf is in hand, and how far over it already is */
+ const grab=d=>{const y=clamp(0,G.end,scrollY);let v=0;while(v<G.V-1&&y>=G.start[v+1]-1.5)v++;
+  const off=clamp(0,G.read[v],y-G.start[v]),q=v<G.V-1?clamp(0,1,(y-G.start[v]-G.read[v])/G.flip):0;let e=q*q*(3-2*q),a=off,b=0,part=q>.004&&q<.996;
+  if(!part){if(d<0){if(v>=G.V-1)return false;e=0}else{if(!v)return false;v--;b=off;a=0;e=G.spread?1:Math.PI/2/arc()}}
+  /* the held point keeps its distance from the spine, so the page stays under the finger */
+  const w=G.pw*G.k,hinge=G.spread?G.vw/2:G.vw/2-w/2,r=Math.max(!part&&d>0&&!G.spread?hinge+w-s.x:Math.abs(s.x-hinge),w*.55);
+  Object.assign(s,{on:true,x0:s.px,r,w,c0:Math.cos(e*arc()),part,base:e>.5?1:0});pull={v,e,to:e,a,b,y0:scrollY,held:true,part};
+  html.classList.add('pulling');getSelection()?.removeAllRanges();clearTimeout(idle);cancelAnimationFrame(raf);raf=requestAnimationFrame(follow);return true};
+ const follow=()=>{if(!pull?.held)return;const d=pull.to-pull.e;if(Math.abs(d)>.0004){pull.e+=d*.45;render()}raf=requestAnimationFrame(follow)};
+ /* true once the drag is ours, so the browser leaves it alone */
+ const move=(x,y)=>{if(!s)return false;const dx=x-s.x,dy=y-s.y;s.px=x;
+  if(!s.on){if(Math.hypot(dx,dy)<SLOP)return Math.abs(dx)>Math.abs(dy);if(Math.abs(dx)<1.2*Math.abs(dy)||!grab(dx)){s=null;return false}}
+  const now=performance.now();s.trail.push([now,x]);while(s.trail.length>2&&now-s.trail[0][0]>90)s.trail.shift();
+  if(pull)pull.to=Math.acos(clamp(G.spread?-1:Math.min(0,s.c0),1,s.c0+(x-s.x0)/s.r))/arc();return true};
+ /* a flick, or a fifth of a page, turns it; anything less lets it fall back */
+ const end=x=>{const q=s;s=null;if(!q?.on)return;ate=true;setTimeout(()=>ate=false,60);if(!pull)return;
+  const now=performance.now(),t=q.trail.filter(p=>now-p[0]<120),v=t.length>1?(t[t.length-1][1]-t[0][1])/Math.max(8,t[t.length-1][0]-t[0][0]):0,dx=x-q.x0;
+  fall(Math.abs(v)>.35?+(v<0):Math.abs(dx)>q.w*.2?+(dx<0):q.part?+(pull.e>.5):q.base)};
+ const fall=to=>{html.classList.remove('pulling');cancelAnimationFrame(raf);const p=pull,a=p.e,ms=calm?0:180+300*Math.abs(to-a),t0=performance.now();p.held=false;p.goal=to;
+  if(!ms)return land();raf=requestAnimationFrame(function f(t){if(pull!==p)return;const u=clamp(0,1,(t-t0)/ms);p.e=a+(to-a)*(1-(1-u)**2.2);if(u<1){render();raf=requestAnimationFrame(f)}else land()})};
+ /* put the scrollbar where the page came to rest */
+ const land=()=>{const p=pull;if(!p)return;pull=null;html.classList.remove('pulling');cancelAnimationFrame(raf);scrollTo(0,p.goal?G.start[p.v+1]+p.b:G.start[p.v]+(p.part?0:p.a));render()};
+ /* let go at once: someone scrolled, jumped to another page or resized the window */
+ const drop=()=>{s=null;if(!pull)return;if(pull.held){const y=pull.y0;pull=null;html.classList.remove('pulling');cancelAnimationFrame(raf);scrollTo(0,y);render()}else land()};
+ pull=null;window.letGo=drop;
+ book.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length>1){if(s?.on||pull?.held)drop();s=null}else start(t.clientX,t.clientY,e.target,t.identifier)},{passive:true});
+ book.addEventListener('touchmove',e=>{const t=e.touches[0];if(s&&move(t.clientX,t.clientY)&&e.cancelable)e.preventDefault()},{passive:false});
+ book.addEventListener('touchend',e=>end(e.changedTouches[0].clientX),{passive:true});
+ book.addEventListener('touchcancel',()=>{if(s?.on)drop();s=null},{passive:true});
+ /* a mouse still selects words when it starts on them */
+ const onWords=e=>{const c=document.caretPositionFromPoint?.(e.clientX,e.clientY),r=c?null:document.caretRangeFromPoint?.(e.clientX,e.clientY),n=c?c.offsetNode:r?.startContainer;if(n?.nodeType!==3||e.target.closest('button'))return false;
+  const g=document.createRange();g.selectNodeContents(n);return[...g.getClientRects()].some(b=>e.clientX>=b.left-3&&e.clientX<=b.right+3&&e.clientY>=b.top&&e.clientY<=b.bottom)};
+ book.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;if(e.button||onWords(e)){drop();return}start(e.clientX,e.clientY,e.target,e.pointerId)});
+ addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&s&&e.pointerId===s.id){if(!e.buttons){end(e.clientX);return}move(e.clientX,e.clientY)}});
+ addEventListener('pointerup',e=>{if(e.pointerType!=='touch')end(e.clientX)});addEventListener('pointercancel',e=>{if(e.pointerType!=='touch'){if(s?.on)drop();s=null}});
+ book.addEventListener('selectstart',e=>{if(s&&!e.target.parentElement?.closest('input,select'))e.preventDefault()});book.addEventListener('dragstart',e=>{if(s)e.preventDefault()});
+ addEventListener('click',e=>{if(ate){ate=false;e.preventDefault();e.stopPropagation()}},true);
+ addEventListener('wheel',drop,{passive:true})}
 addEventListener('keydown',e=>{if(e.target.matches('input,select')||e.ctrlKey||e.metaKey||e.altKey)return;const d={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(d){e.preventDefault();step(d)}else if(e.key==='Home'||e.key==='End'){e.preventDefault();go(e.key==='Home'?0:N-1)}});
 $('#nav ul').innerHTML=pages.map(p=>`<li><a href="#${p.dataset.hash}">${p.dataset.name}</a></li>`).join('');
 $$('#nav a').forEach((a,i)=>a.onclick=e=>{e.preventDefault();go(i)});
@@ -733,7 +779,7 @@ const car={v:40/3.6,d:0,a:0,P:0,T:26,th:.3,to:0,cruise:true,rest(){this.v=40/3.6
  const paint=(later,was=0)=>{const c=total();$('#reset').hidden=!game;$('#sumcap').textContent=game?'Simulation, with rough amounts for each event. Press Reset for the real total.':CAP;sum(game?money(c):'$40,000+');clearTimeout(wait);const go=()=>show(game?c/GOAL:1);if(later&&!calm){show(was/GOAL);wait=setTimeout(go,620)}else go()};
  const reset=()=>{game=false;EV.forEach(e=>e.n=0);paint();sheet.draw();say(first)};
  $('#reset').onclick=()=>{reset();snd.fx('full',.2);say('Back to the real total, from everything together.');$('#drive').focus({preventScroll:true})};
- $('#route').onclick=e=>{routes=!routes;EV[0].amt=routes?2000:1300;e.target.setAttribute('aria-pressed',routes);e.target.textContent='My routes: '+(routes?'on':'off');const b=$$('#v1 .bar');b[0].classList.toggle('no',routes);b[1].classList.toggle('no',!routes);$('#drive b').textContent='+'+money(EV[0].amt);if(game)paint();sheet.draw();say(routes?'With my routes, about $2,000 a drive.':'The old way: about $1,300 a drive.')};
+ $('#route').onclick=e=>{routes=!routes;EV[0].amt=routes?2000:1300;e.target.setAttribute('aria-pressed',routes);e.target.textContent='My systems: '+(routes?'on':'off');const b=$$('#v1 .bar');b[0].classList.toggle('no',routes);b[1].classList.toggle('no',!routes);$('#drive b').textContent='+'+money(EV[0].amt);if(game)paint();sheet.draw();say(routes?'With my systems, about $2,000 a drive.':'The old way: about $1,300 a drive.')};
  /* coins hop from wherever they were earned into the vault */
  const toss=(x0,y0,m=8)=>{const box=$('#vault'),W=box.offsetWidth,H=box.offsetHeight;for(let i=0;i<m;i++){const el=document.createElement('div');el.className='coin';el.innerHTML=`<svg width="34" height="34"><path d="M17 2c9 0 15 7 14 15s-6 15-15 14S1 24 2 16S9 2 17 2" fill="${INK}"/><path d="M18 5c7 0 11 5 11 12s-5 11-12 10S6 23 6 16S11 5 18 5" fill="${i%3?'#e0a040':'#ffd98a'}"/><path d="M18 9v15M14 12h7M14 20h7" stroke="#5a240c" stroke-width="2.4"/></svg>`;box.append(el);
    const a=x0+(i-m/2)*9,x1=W/2+(i-4)*13,y1=H*.6,up=Math.min(230,Math.max(60,y0-20))*.75;el.animate(Array.from({length:9},(_,k)=>{const t=k/8;return{transform:`translate(${a+(x1-a)*t}px,${y0+(y1-y0)*t-Math.sin(t*3.14)*(up+i*8)}px) rotate(${t*400}deg) scaleX(${k%2?.4:1})`}}),{duration:640,delay:i*38,easing:'steps(8)',fill:'both'}).onfinish=()=>el.remove()}};
@@ -762,7 +808,7 @@ const car={v:40/3.6,d:0,a:0,P:0,T:26,th:.3,to:0,cruise:true,rest(){this.v=40/3.6
      return[[t('News','h3x','Announcements'),...days.map(d=>t(d,'h3x')),...gap(3)],[...line(ANN,0),t('Name','lil'),t('Sales','lil r','# of Sales Shifts'),t('News','lil r','# of Announcements')],[...line(ANN,1),...tally(0)],[...line(ANN,2),...tally(1)],[...gap(4),...tally(2)],[t('Shift','h3x','Sale shifts'),...days.map(d=>t(d,'h3x')),...gap(3)],[...line(SALE,0),...gap(3)],[...line(SALE,1),...gap(3)]]}},
    costs:{name:'Costs',cols:'ABCDFH',nums:[1,2,3,4,5,6],w:[28,9.5,15.5,16.5,8,22.5],rows(){const all=COST.reduce((s,c)=>s+c[1]*c[2],0),got=COST.reduce((s,c)=>s+(c[3]?c[1]*c[2]:0),0),side=[t('Anticipated','lil','Anticipated Initiative Cost'),k('=SUM(Costs[Total Item Cost])',$$$(all),'sumv'),t(''),t('Spent so far','lil','Total Initiative Cost'),k('=SUMIF(Costs[Purchased?],TRUE,Costs[Total Item Cost])',$$$(got),'sumv')];
      return[[t('Item','h3x'),t('Qty','h3x r','Quantity'),t('Each','h3x r','Cost/Item'),t('Total','h3x r','Total Item Cost'),t('✅','h3x mid','Purchased?'),t('')],...COST.map((c,i)=>[t(c[0]),num(c[1],v=>c[1]=v,99,c[0]+', quantity'),t($$$(c[2]),'r'),k(`=B${i+2}*C${i+2}`,$$$(c[1]*c[2])),tick(c[3],()=>c[3]=c[3]?0:1,c[0]+', purchased'),side[i]])]}},
-   vault:{name:'Vault',cols:'ABCD',nums:[1,2,3,4,5,6,7],w:[36,16,22,26],rows(){return[['Initiative','Runs','Each','Raised'].map((x,i)=>t(x,'gh'+(i?' r':''))),...EV.map((e,i)=>[t(e.name),num(e.n,v=>{game=true;const w=total();e.n=v;paint();if(events()){const c=total();say(`${e.name}: ${v} run${v===1?'':'s'}. `+(c>=GOAL?'The vault is full!':money(GOAL-c)+' to go.'));if(c>=GOAL&&w<GOAL)snd.fx('full',.24)}},MAX,e.name+', runs'),k(i?''+e.amt:'=IF(routes,2000,1300)',money(e.amt)),k(`=B${i+2}*C${i+2}`,money(e.n*e.amt),e.n?'g':'')]),[t('Total','tot'),k('=SUM(B2:B6)',events(),'tot'),t('','tot'),k('=SUM(D2:D6)',money(total()),'tot')]]}}};
+   vault:{name:'Vault',cols:'ABCD',nums:[1,2,3,4,5,6,7],w:[36,16,22,26],rows(){return[['Initiative','Runs','Each','Raised'].map((x,i)=>t(x,'gh'+(i?' r':''))),...EV.map((e,i)=>[t(e.name),num(e.n,v=>{game=true;const w=total();e.n=v;paint();if(events()){const c=total();say(`${e.name}: ${v} run${v===1?'':'s'}. `+(c>=GOAL?'The vault is full!':money(GOAL-c)+' to go.'));if(c>=GOAL&&w<GOAL)snd.fx('full',.24)}},MAX,e.name+', runs'),k(i?''+e.amt:'=IF(systems,2000,1300)',money(e.amt)),k(`=B${i+2}*C${i+2}`,money(e.n*e.amt),e.n?'g':'')]),[t('Total','tot'),k('=SUM(B2:B6)',events(),'tot'),t('','tot'),k('=SUM(D2:D6)',money(total()),'tot')]]}}};
   box.innerHTML=`<div class="fx"><b></b><i>fx</i><span></span></div><table aria-label="Sample spreadsheet"></table><div class="tabs" role="tablist">${Object.entries(T).map(([id,x])=>`<button role="tab" id="tab-${id}">${x.name}<em></em></button>`).join('')}<small></small></div>`;
   const tb=box.querySelector('table'),ref=box.querySelector('.fx b'),fx=box.querySelector('.fx span');let R0=[];
   const cell=(r,c)=>tb.tBodies[0].rows[r].cells[c+1];
